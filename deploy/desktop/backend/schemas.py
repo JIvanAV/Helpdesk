@@ -33,6 +33,16 @@ class PortfolioLeadIngestion(BaseModel):
     confirmedByHuman: bool = False
 
 
+class TicketLogResponse(BaseModel):
+    id: int
+    ticket_id: int
+    mensagem: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
 class TicketUpdate(BaseModel):
     titulo: Optional[str] = Field(None, min_length=1, max_length=200)
     descricao: Optional[str] = Field(None, min_length=1)
@@ -41,6 +51,7 @@ class TicketUpdate(BaseModel):
     categoria: Optional[str] = Field(None, max_length=100)
     tecnico_responsavel: Optional[str] = Field(None, max_length=150)
     solicitante_setor: Optional[str] = Field(None, max_length=100)
+    log_mensagem: Optional[str] = Field(None, min_length=1)
 
 
 class TicketResponse(TicketBase):
@@ -50,6 +61,7 @@ class TicketResponse(TicketBase):
     created_at: datetime
     updated_at: datetime
     closed_at: Optional[datetime] = None
+    logs: list[TicketLogResponse] = []
 
     class Config:
         from_attributes = True

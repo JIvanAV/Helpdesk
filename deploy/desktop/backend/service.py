@@ -3,9 +3,26 @@ from typing import Optional, List
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
-from models import Ticket, TicketStatus, TicketPriority
+from models import Ticket, TicketStatus, TicketPriority, TicketLog
 from schemas import PortfolioLeadIngestion, TicketCreate, TicketUpdate
 
+def log_ticket_event(db: Session, ticket_id: int, mensagem: str) -> TicketLog:
+    """Registra uma entrada de auditoria no histórico do chamado."""
+    log = TicketLog(ticket_id=ticket_id, mensagem=mensagem)
+    db.add(log)
+    db.commit()
+    db.refresh(log)
+    return log
+
+
+def get_ticket_logs(db: Session, ticket_id: int) -> list[TicketLog]:
+    """Retorna o histórico de eventos de um chamado, do mais antigo ao mais recente."""
+    return (
+        db.query(TicketLog)
+        .filter(TicketLog.ticket_id == ticket_id)
+        .order_by(TicketLog.created_at.asc())
+        .all()
+    )
 
 def create_ticket(db: Session, ticket: TicketCreate) -> Ticket:
     db_ticket = Ticket(
@@ -21,6 +38,7 @@ def create_ticket(db: Session, ticket: TicketCreate) -> Ticket:
     db.add(db_ticket)
     db.commit()
     db.refresh(db_ticket)
+    log_ticket_event(db, db_ticket.id, "Chamado criado com status ABERTO")
     return db_ticket
 
 
